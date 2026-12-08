@@ -26,7 +26,8 @@
 - The QRNG API applies a small request body limit, strict request validation, an origin policy, timeouts, and a database-backed rate limit.
 - The proxy trust setting must match the actual deployment topology. Incorrect forwarded-header trust can undermine IP-based rate limiting.
 - No user-supplied code, model prompt, or arbitrary tool execution is implemented.
-- The Security Sandbox treats its preview as a React text node; it has no device-scanning, arbitrary-code-execution, or host-security verification capability.
+- The Security Sandbox analyzes a user-supplied directed access graph for reachability, critical edges, and bounded minimal vertex blockers. It does not intercept or enforce real operations.
+- The separate text preview is rendered as a React text node; no device-scanning, arbitrary-code-execution, or host-security verification is provided.
 
 ## Deployment shape
 
