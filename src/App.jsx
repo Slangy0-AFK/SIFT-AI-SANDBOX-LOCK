@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BASES, BaseInputError, compareRationalValues, convertToAllBases, parseBaseNumber } from './math/baseEngine.js';
 import { entropyHexToBitString } from './math/entropy.js';
 import { inspectBitSample } from './math/entropyStats.js';
+import { analyzeAccessGraph } from './security/graphIntegrity.js';
 
 const BASE_NAMES = {
   2: 'Binary',
@@ -637,41 +638,80 @@ function SystemStatus({ active, providerConnection, setProviderConnection }) {
 }
 
 function SecuritySandbox() {
+  const sampleGraph = {
+    nodes: ['agent', 'project-files', 'credential-store', 'protected-report'],
+    edges: [
+      { id: 'agent-project', from: 'agent', to: 'project-files' },
+      { id: 'project-report', from: 'project-files', to: 'protected-report' },
+      { id: 'agent-credentials', from: 'agent', to: 'credential-store' },
+      { id: 'credentials-report', from: 'credential-store', to: 'protected-report' }
+    ],
+    source: 'agent',
+    target: 'protected-report'
+  };
   const [input, setInput] = useState('');
   const [preview, setPreview] = useState(null);
+  const [graphInput, setGraphInput] = useState(() => JSON.stringify(sampleGraph, null, 2));
+  const [analysis, setAnalysis] = useState(null);
+  const [graphError, setGraphError] = useState('');
 
-  const submit = (event) => {
-    event.preventDefault();
-    setPreview(input);
+  const submit = (event) => { event.preventDefault(); setPreview(input); };
+  const analyzeGraph = (event) => {
+    event.preventDefault(); setGraphError(''); setAnalysis(null);
+    try { setAnalysis(analyzeAccessGraph(JSON.parse(graphInput))); }
+    catch (caught) { setGraphError(caught instanceof Error ? caught.message : 'The graph could not be analyzed.'); }
   };
 
   return (
     <section className="panel" aria-labelledby="sandbox-title">
       <div className="section-intro">
-        <span className="eyebrow">INERT INPUT SANDBOX · NO CODE EXECUTION</span>
+        <span className="eyebrow">GRAPH INTEGRITY ANALYSIS · NO EXECUTION</span>
         <h2 id="sandbox-title">Security sandbox</h2>
-        <p>
-          This is a safe text preview only. It does not execute user input, scan devices,
-          test a network, or establish that your system is secure.
-        </p>
+        <p>Model an agent, a protected resource, and the directed access paths between them. The analyzer finds routes, critical connections, and minimal groups of intermediate nodes whose removal disconnects the route.</p>
       </div>
-      <form className="stack-form" onSubmit={submit}>
-        <label className="field">
-          <span>Text to preview (kept in this browser)</span>
-          <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={6} maxLength={10000} />
-        </label>
-        <button className="button primary-button" type="submit">Render as inert text</button>
-      </form>
-      {preview !== null && (
-        <div className="sandbox-preview" role="status">
-          <h3>Inert text preview</h3>
-          <pre>{preview || '(empty input)'}</pre>
-        </div>
-      )}
+      <div className="graph-analysis">
+        <h3>Access graph analyzer</h3>
+        <p>Each edge represents a possible access step. A route from source to target means the supplied graph contains a path. Use a principal as the source and a protected resource as the target when testing a policy model.</p>
+        <form className="stack-form" onSubmit={analyzeGraph}>
+          <label className="field">
+            <span>Directed access graph (JSON)</span>
+            <textarea aria-label="Directed access graph JSON" value={graphInput} onChange={(event) => setGraphInput(event.target.value)} rows={13} spellCheck="false" maxLength={20000} />
+            <small>Up to 40 nodes and 120 edges. Each edge needs a unique id, from, and to. Source and target must be different nodes.</small>
+          </label>
+          <div className="graph-actions">
+            <button className="button primary-button" type="submit">Analyze access graph</button>
+            <button className="button secondary-button" type="button" onClick={() => { setGraphInput(JSON.stringify(sampleGraph, null, 2)); setAnalysis(null); setGraphError(''); }}>Load sample graph</button>
+          </div>
+        </form>
+        {graphError && <p className="error-message" role="alert">{graphError}</p>}
+        {analysis && (
+          <div className="graph-results" role="status">
+            <h4>{analysis.status === 'path-found' ? 'A source-to-target route was found' : 'No source-to-target route was found'}</h4>
+            {analysis.path && <><p><strong>Example route:</strong> {analysis.path.nodes.join(' → ')}</p><p><strong>Route edges:</strong> {analysis.path.edges.join(', ')}</p></>}
+            <div className="graph-result-section"><strong>Critical single edges (P_e-style)</strong><p>{analysis.criticalEdges.length ? analysis.criticalEdges.join(', ') : 'None found'}</p><small>An edge is critical when removing it eliminates every source-to-target route.</small></div>
+            <div className="graph-result-section"><strong>Critical single nodes</strong><p>{analysis.criticalVertices.length ? analysis.criticalVertices.join(', ') : 'None found'}</p></div>
+            <div className="graph-result-section">
+              <strong>Minimal node blocker sets (P_U-style)</strong>
+              {analysis.minimalVertexBlockers.length ? <ul>{analysis.minimalVertexBlockers.map((blocker) => <li key={blocker.join('|')}>{'{ ' + blocker.join(', ') + ' }'}</li>)}</ul> : <p>None found within the analyzed graph.</p>}
+              <small>Each listed set disconnects source from target, while restoring any one removed node restores a route.</small>
+            </div>
+            <p className="subtle">{analysis.blockerEnumerationNote}</p>
+          </div>
+        )}
+      </div>
+      <div className="sandbox-preview">
+        <h3>Inert text preview</h3>
+        <p className="subtle">Optional text preview. Input is displayed as text and is never executed.</p>
+        <form className="stack-form" onSubmit={submit}>
+          <label className="field"><span>Text to preview (kept in this browser)</span><textarea value={input} onChange={(event) => setInput(event.target.value)} rows={4} maxLength={10000} /></label>
+          <button className="button secondary-button" type="submit">Render as inert text</button>
+        </form>
+        {preview !== null && <div className="sandbox-preview-output" role="status"><pre>{preview || '(empty input)'}</pre></div>}
+      </div>
       <ul className="security-boundaries">
-        <li>No arbitrary code execution or prompt-driven tool access.</li>
-        <li>Preview output is rendered as text, not interpreted as HTML.</li>
-        <li>The app makes no device-scanning or threat-detection claims.</li>
+        <li>Graph analysis is limited to the graph and source/target supplied by the user.</li>
+        <li>It does not execute code, intercept agent tools, or enforce operating-system permissions.</li>
+        <li>A missing route in this model is not proof that a deployed system is secure.</li>
       </ul>
     </section>
   );
