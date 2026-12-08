@@ -27,6 +27,11 @@ This file distinguishes current-worktree checks from deployment checks. A skippe
 
 ## Coverage intent
 
-The math suite addresses conversions among every supported base, round trips, large integers, fractions and repeating expansions, negative values, zero, invalid digits, and exact rational comparisons. UI tests cover paradox-wording preservation across section navigation, user-entered hypotheses, QRNG sample handoff, invalid provenance rejection, inert sandbox rendering, and the live QRNG probe. QRNG API tests cover bounded transient retries, rate limits, timeouts, malformed provider results, provenance, and no-fallback behavior.
+The math suite addresses conversions among every supported base, round trips, large integers, fractions and repeating expansions, negative values, zero, invalid digits, and exact rational comparisons. UI tests cover paradox-wording preservation across section navigation, user-entered hypotheses, QRNG sample handoff, invalid provenance rejection, inert sandbox rendering, graph reachability and minimal-blocker display, and the live QRNG probe. The graph module has separate tests for critical edges, alternate paths, minimal vertex cuts, and malformed inputs. QRNG API tests cover bounded transient retries, rate limits, timeouts, malformed provider results, provenance, and no-fallback behavior.
 
 The tests do not establish quantum origin, production availability, complete security, or correctness of untested deployment infrastructure.
+
+
+## Graph integrity analyzer
+
+The graph analyzer uses directed reachability and bounded enumeration. Its mathematical definitions and limits are documented in [MATHEMATICAL_SECURITY_MAPPING.md](./MATHEMATICAL_SECURITY_MAPPING.md). A passing graph test verifies the implementation against small fixtures; it does not certify a real sandbox or prove the HAMPATH lower-bound research.
