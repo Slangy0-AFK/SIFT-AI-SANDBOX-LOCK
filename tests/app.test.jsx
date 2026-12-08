@@ -203,7 +203,7 @@ describe('application interactions', () => {
 
     expect(screen.getByRole('heading', { name: 'A source-to-target route was found' })).toBeTruthy();
     expect(screen.getByText('{ project-files, credential-store }')).toBeTruthy();
-    expect(screen.getByText('None found')).toBeTruthy();
+    expect(screen.getAllByText('None found')).toHaveLength(2);
   });
 
 });
