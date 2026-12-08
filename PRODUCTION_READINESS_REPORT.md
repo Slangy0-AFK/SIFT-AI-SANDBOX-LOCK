@@ -7,7 +7,7 @@
 - Independent React/Vite web client and Express API, with Docker Compose and Nginx configuration.
 - Exact arbitrary-precision rational conversion among bases 2, 10, 12, and 60, with documented alphabets, repeating expansions, validation, and round-trip checking.
 - User-controlled Paradox Lab with original-wording preservation, user-authored claim notes, exact numeric comparisons, and optional QRNG sample handoff.
-- Inert Security Sandbox text preview and System Status view with a real QRNG connectivity probe and links to repository test records.
+- Security Sandbox graph analyzer for directed reachability, critical edges, and bounded minimal vertex blockers; inert text preview; and System Status view with a real QRNG connectivity probe and links to repository test records.
 - Server-side LfD QRNG adapter with HTTPS transport, response/provenance validation, bounded transient retries, timeouts, rate limiting, and fail-closed behavior.
 - Focused math and QRNG unit tests, API/database migration tests, and CI configuration.
 
@@ -39,6 +39,6 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for command-level results.
 - The QRNG endpoint is rate-limited by client IP but does not require authenticated users; public access needs a deployment-specific abuse-control decision.
 - Proxy trust, TLS, secrets, email delivery, database restrictions, backups, and monitoring must be configured and tested in the deployment environment.
 - The application has not undergone external security testing or a production recovery exercise.
-- Passing local tests cannot establish the authenticity or quality of provider entropy; LfD does not document a signed per-sample attestation.
+- Passing local tests cannot establish the authenticity or quality of provider entropy; LfD does not document a signed per-sample attestation. Graph-analysis tests validate only the implemented algorithms on test graphs; they do not establish deployed sandbox isolation or access-control enforcement.
 
 Do not claim production readiness or expose the service publicly until each blocker is reviewed and verified.
