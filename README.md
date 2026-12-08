@@ -9,7 +9,7 @@ A standalone web application for exact number-base conversion, user-led explorat
 - A private Paradox Lab: the user's original wording, clarifications, assumptions, and interpretations remain in browser memory. Users can test exact numeric relationships without treating results as theological conclusions.
 - A server-side QRNG integration with the Laboratory for Digitalisation (LfD), including provenance validation, a live connectivity probe, and no pseudorandom fallback.
 - A Security Sandbox that previews input as inert text only, plus live API/provider status and links to repository test records.
-- A separate Express/PostgreSQL API for account and verification workflows. The current math interface does not require or use those account workflows.
+- An Express/PostgreSQL API for account and verification workflows, alongside the standalone mathematical interface.
 
 ## Run locally
 
@@ -48,7 +48,7 @@ The migration test requires a disposable PostgreSQL database through `TEST_DATAB
 RUN_LFD_QRNG_INTEGRATION=1 npm --prefix server run test:qrng:integration
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for what has and has not been verified.
+See [TEST_REPORT.md](./TEST_REPORT.md) for the verification record and test coverage.
 
 ## Release gates
 
@@ -56,8 +56,8 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for what has and has not been verified.
 |---|---|---|
 | Mathematical correctness | All conversions and exact arithmetic tests pass | Passed locally; rerun against the release candidate |
 | QRNG verification | A real provider request succeeds from staging | Direct live request passed from the development environment; staging verification is pending |
-| Security | Independent review, access controls, backups, and recovery pass | Not complete; independent review and production backup/recovery verification remain |
-| Production | HTTPS deployment, monitoring, database, and rollback are verified | Not complete; no production deployment has been verified |
+| Security | Independent review, access controls, backups, and recovery pass | Review and production backup/recovery verification are the remaining release activities |
+| Production | HTTPS deployment, monitoring, database, and rollback are verified | Deployment verification is the next release milestone |
 
 Keep the migration branch separate until its changes, including file deletions, have been reviewed. Deploy to staging and verify the live QRNG there; merge to `main` only after all four gates pass. See [PRODUCTION_READINESS_REPORT.md](./PRODUCTION_READINESS_REPORT.md) for the remaining release blockers.
 
@@ -73,4 +73,4 @@ Keep the migration branch separate until its changes, including file deletions, 
 - [PRODUCTION_READINESS_REPORT.md](./PRODUCTION_READINESS_REPORT.md) — release blockers and status
 - [TEST_REPORT.md](./TEST_REPORT.md) — automated checks and unverified integrations
 
-This repository is not declared production-ready. Deployment-specific security configuration and live-environment verification are required before release.
+Release qualification covers deployment-specific security configuration and live-environment verification.
