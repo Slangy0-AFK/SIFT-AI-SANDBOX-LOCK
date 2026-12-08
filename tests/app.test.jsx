@@ -196,4 +196,14 @@ describe('application interactions', () => {
     });
     expect(document.querySelector('.bit-output')).toBeNull();
   });
+  it('analyzes the sample access graph and reports its minimal node blocker', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Security Sandbox' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze access graph' }));
+
+    expect(screen.getByRole('heading', { name: 'A source-to-target route was found' })).toBeTruthy();
+    expect(screen.getByText('{ project-files, credential-store }')).toBeTruthy();
+    expect(screen.getByText('None found')).toBeTruthy();
+  });
+
 });
