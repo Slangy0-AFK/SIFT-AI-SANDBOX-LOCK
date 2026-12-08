@@ -8,7 +8,7 @@ A standalone web application for exact number-base conversion, user-led explorat
 - Inspectable conversion steps, round-trip verification, and repeating-fraction notation.
 - A private Paradox Lab: the user's original wording, clarifications, assumptions, and interpretations remain in browser memory. Users can test exact numeric relationships without treating results as theological conclusions.
 - A server-side QRNG integration with the Laboratory for Digitalisation (LfD), including provenance validation, a live connectivity probe, and no pseudorandom fallback.
-- A Security Sandbox that previews input as inert text only, plus live API/provider status and links to repository test records.
+- A Security Sandbox with directed access-graph analysis for routes, critical edges, and minimal vertex blockers, plus an inert text preview and live API/provider status.
 - An Express/PostgreSQL API for account and verification workflows, alongside the standalone mathematical interface.
 
 ## Run locally
@@ -69,6 +69,7 @@ Keep the migration branch separate until its changes, including file deletions, 
 - [PARADOX_LAB.md](./PARADOX_LAB.md) — user-led workflow and mathematical boundaries
 - [QRNG_INTEGRATION.md](./QRNG_INTEGRATION.md) — provider protocol, provenance, and limitations
 - [SECURITY.md](./SECURITY.md) — security controls and remaining risks
+- [MATHEMATICAL_SECURITY_MAPPING.md](./MATHEMATICAL_SECURITY_MAPPING.md) — graph-analysis definitions, HAMPATH research status, and security boundaries
 - [DEPLOYMENT.md](./DEPLOYMENT.md) — local/container deployment and operations
 - [PRODUCTION_READINESS_REPORT.md](./PRODUCTION_READINESS_REPORT.md) — release blockers and status
 - [TEST_REPORT.md](./TEST_REPORT.md) — automated checks and unverified integrations
